@@ -8,5 +8,71 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{background:#0f172a;color:#fff;padding:16px;min-height:100vh}
 .top{text-align:center;margin:10px 0 20px}
-.top h1{font-size:32px} .top h1 span{color:#22c55e}
-.top p{color:#94a3b8;font
+.top h1{font-size:32px}.top h1 span{color:#22c55e}
+.top p{color:#94a3b8;font-size:14px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+label{font-size:12px;color:#94a3b8;display:block;margin-bottom:5px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none;margin-bottom:12px}
+button{width:100%;padding:13px;border:none;border-radius:10px;background:#22c55e;color:#000;font-weight:700;font-size:15px;cursor:pointer}
+.stats{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:#1e293b;padding:14px;border-radius:14px;text-align:center}
+.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:#94a3b8}
+.bar{height:10px;background:#334155;border-radius:20px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#22c55e}
+.item{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:12px;border-radius:12px;margin-bottom:8px}
+.item small{color:#94a3b8}.del{background:#ef4444;color:#fff;width:32px;height:32px;border-radius:50%;padding:0}
+.cat{font-size:11px;padding:3px 8px;border-radius:20px;background:#22c55e33;color:#22c55e}
+</style>
+</head>
+<body>
+<div class="top"><h1>Spend <span>IQ</span> 💰</h1><p>Smart Expense Tracker - Know where your money goes</p></div>
+<div class="stats">
+<div class="stat"><span>Total Spent</span><b id="total">₹0</b></div>
+<div class="stat"><span>Today</span><b id="today">₹0</b></div>
+<div class="stat"><span>Count</span><b id="count">0</b></div>
+</div>
+<div class="card">
+<label>What did you spend on?</label>
+<input id="title" placeholder="Ex: Biryani, Petrol, Shopping">
+<div class="row"><div><label>Amount ₹</label><input id="amt" type="number" placeholder="500"></div>
+<div><label>Category</label><select id="cat"><option>🍔 Food</option><option>🚗 Travel</option><option>🛍️ Shopping</option><option>🎬 Fun</option><option>📚 Study</option><option>💡 Other</option></select></div></div>
+<button onclick="addExp()">+ Add Expense</button>
+</div>
+<div class="card"><h3 style="margin-bottom:10px">Category Breakdown</h3><div id="break"></div></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Recent Expenses</h3><button onclick="clearAll()" style="width:auto;background:#ef4444;color:#fff;padding:6px 12px;font-size:12px">Clear All</button></div>
+<div id="list"><p style="color:#94a3b8;text-align:center;padding:10px">No expenses yet. Add one above 👆</p></div>
+</div>
+<p style="text-align:center;color:#64748b;font-size:12px;margin:10px">Made by Sravya Tankala • Spend IQ</p>
+<script>
+let data=JSON.parse(localStorage.getItem('spendiq')||'[]');
+function addExp(){
+let t=document.getElementById('title').value.trim();
+let a=parseFloat(document.getElementById('amt').value);
+let c=document.getElementById('cat').value;
+if(!t||!a){alert('Please enter title & amount');return}
+data.unshift({t,a,c,d:new Date().toLocaleDateString()});
+localStorage.setItem('spendiq',JSON.stringify(data));
+document.getElementById('title').value='';document.getElementById('amt').value='';
+render();
+}
+function del(i){data.splice(i,1);localStorage.setItem('spendiq',JSON.stringify(data));render()}
+function clearAll(){if(confirm('Delete all?')){data=[];localStorage.removeItem('spendiq');render()}}
+function render(){
+let total=data.reduce((s,x)=>s+x.a,0);
+let todayStr=new Date().toLocaleDateString();
+let todayTotal=data.filter(x=>x.d===todayStr).reduce((s,x)=>s+x.a,0);
+document.getElementById('total').innerText='₹'+total.toLocaleString('en-IN');
+document.getElementById('today').innerText='₹'+today
+document.getElementById('today').innerText='₹'+todayTotal.toLocaleString('en-IN');
+document.getElementById('count').innerText=data.length;
+let cats={};data.forEach(x=>{let k=x.c.split(' ')[1]||x.c;cats[k]=(cats[k]||0)+x.a});
+let bh='';for(let k in cats){let p=total?Math.round(cats[k]/total*100):0;bh+=`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${k}</span><b>₹${cats[k]} • ${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div><br>`}
+document.getElementById('break').innerHTML=bh||'No data yet';
+document.getElementById('list').innerHTML=data.length?data.map((x,i)=>`<div class="item"><div><b>${x.t}</b><br><small>${x.d} • <span class="cat">${x.c}</span></small></div><div style="display:flex;gap:8px;align-items:center"><b>₹${x.a}</b><button class="del" onclick="del(${i})">×</button></div></div>`).join(''):'<p style="color:#94a3b8;text-align:center;padding:10px">No expenses yet.</p>';
+}
+render();
+</script>
+</body>
+</html>
